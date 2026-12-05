@@ -21,7 +21,7 @@ $ODIN build firmware \
   -no-entry-point
 
 $ARM-ld \
-  -T firmware/link.ld \
+  -T link.ld \
   --gc-sections \
   -Map="$OUT/firmware.map" \
   -o "$OUT/firmware.elf" "$OUT/firmware.o"
