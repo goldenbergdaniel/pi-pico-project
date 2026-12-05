@@ -1,16 +1,16 @@
 # #!/bin/bash
 set -euo pipefail
 
-export PICO_SDK_PATH="ext/pico-sdk"
-
-ODIN=${ODIN:-odin}
+ODIN=odin
 ARM=arm-none-eabi
+PICOTOOL=bin/picotool_linux_amd64.bin
 OUT=out/
-ELF=$OUT/firmware.elf
 
 mkdir -p "$OUT"
 
-"$ODIN" build firmware \
+echo "[build]"
+
+$ODIN build firmware \
   -out:"$OUT/firmware.o" \
   -o:size \
   -build-mode:obj \
@@ -20,6 +20,12 @@ mkdir -p "$OUT"
   -bedrock \
   -no-entry-point
 
-$ARM-ld -T firmware/rp2/link.ld --gc-sections -Map="$OUT/firmware.map" -o "$ELF" "$OUT/firmware.o"
+$ARM-ld \
+  -T firmware/rp2350/link.ld \
+  --gc-sections \
+  -Map="$OUT/firmware.map" \
+  -o "$OUT/firmware.elf" "$OUT/firmware.o"
 
-./picotool load -x $OUT/firmware.elf
+echo "[flash]"
+
+$PICOTOOL load -x $OUT/firmware.elf

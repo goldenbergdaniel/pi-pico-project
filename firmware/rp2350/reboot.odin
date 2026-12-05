@@ -1,16 +1,16 @@
-package rp2
+package rp2350
 
 import "base:intrinsics"
 
 // ---- Boot ROM: reboot into BOOTSEL ---------------------------------------
-ROM_TABLE_LOOKUP_PTR :: 0x0000_0016 // halfword holding the address of the lookup fn
-ROM_FUNC_REBOOT      :: u32(0x4252) // 'R' | 'B' << 8
-RT_FLAG_FUNC_ARM_SEC :: u32(0x0004)
-REBOOT_TYPE_BOOTSEL  :: u32(0x0002)
-REBOOT_NO_RETURN     :: u32(0x0100)
+@(private) ROM_TABLE_LOOKUP_PTR :: 0x0000_0016
+@(private) ROM_FUNC_REBOOT      :: u32(0x4252) // 'R' | 'B' << 8
+@(private) RT_FLAG_FUNC_ARM_SEC :: u32(0x0004)
+@(private) REBOOT_TYPE_BOOTSEL  :: u32(0x0002)
+@(private) REBOOT_NO_RETURN     :: u32(0x0100)
 
-ROM_Lookup_Fn :: proc "c" (code, mask: u32) -> rawptr
-ROM_Reboot_Fn :: proc "c" (flags, delay_ms, p0, p1: u32) -> i32
+@(private) ROM_Lookup_Fn :: proc "c" (code, mask: u32) -> rawptr
+@(private) ROM_Reboot_Fn :: proc "c" (flags, delay_ms, p0, p1: u32) -> i32
 
 reboot_to_bootsel :: proc "contextless" ()
 {

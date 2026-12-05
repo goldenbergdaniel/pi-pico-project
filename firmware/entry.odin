@@ -2,6 +2,7 @@ package firmware
 
 import "base:runtime"
 import "base:intrinsics"
+import rp "rp2350"
 
 // ---- Symbols defined in link.ld ------------------------------------------
 // The library name is never actually linked; we link by hand with arm-none-eabi-ld.
@@ -33,10 +34,10 @@ Vector_Table :: struct
 	bus_fault:    Handler,
 	usage_fault:  Handler,
 	secure_fault: Handler,
-	_reserved0:   [3]u32,
+	_res0:   			[3]u32,
 	sv_call:      Handler,
 	debug_mon:    Handler,
-	_reserved1:   u32,
+	_res1:   			u32,
 	pend_sv:      Handler,
 	sys_tick:     Handler,
 	// add the 52 external IRQ entries here once you use interrupts
@@ -57,7 +58,7 @@ vector_table := Vector_Table{
 	sv_call      = default_handler,
 	debug_mon    = default_handler,
 	pend_sv      = default_handler,
-	sys_tick     = default_handler,
+	sys_tick     = systick_handler,
 }
 
 @(export, link_name = "reset_handler")
@@ -82,20 +83,15 @@ reset_handler :: proc "c" ()
 
 	context = runtime.default_context()
 
+	rp.ppb^.vtor = u32(uintptr(&vector_table))
+	
 	firmware_main()
 }
 
-bit :: #force_inline proc "contextless"(b: u32) -> u32
+bit :: #force_inline proc "contextless" (b: u32) -> u32
 {
   return 1 << b
 }
 
-mmio_write :: #force_inline proc "contextless" (addr: uintptr, value: u32)
-{
-	intrinsics.volatile_store(cast(^u32) addr, value)
-}
-
-mmio_read :: #force_inline proc "contextless" (addr: uintptr) -> u32
-{
-	return intrinsics.volatile_load(cast(^u32) addr)
-}
+mmio_read :: rp.mmio_read
+mmio_write :: rp.mmio_write
