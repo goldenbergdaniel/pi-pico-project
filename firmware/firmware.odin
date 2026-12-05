@@ -38,7 +38,7 @@ systick_handler :: proc "c" ()
 
 	if button_down()
 	{
-		rp.reboot_to_bootsel()
+		reboot_to_bootsel()
 	}
 }
 
