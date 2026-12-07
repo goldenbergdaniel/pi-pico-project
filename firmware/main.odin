@@ -79,7 +79,7 @@ reboot_to_bootsel :: proc "contextless" ()
 	fn := lookup(ROM_FUNC_REBOOT, RT_FLAG_FUNC_ARM_SEC)
 	if fn != nil
   {
-		reboot := transmute(ROM_Reboot_Fn) fn
+		reboot := cast(ROM_Reboot_Fn) fn
 		reboot(REBOOT_TYPE_BOOTSEL | REBOOT_NO_RETURN, 10, 0, 0)
 	}
 
@@ -109,7 +109,7 @@ reset_handler :: proc "c" ()
 	context = runtime.default_context()
 
 	rp.ppb^.vtor = u32(uintptr(&vector_table))
-	
+
 	firmware_main()
 }
 
@@ -118,5 +118,5 @@ bit :: #force_inline proc "contextless" (b: u32) -> u32
   return 1 << b
 }
 
-mmio_read :: rp.mmio_read
-mmio_write :: rp.mmio_write
+reg_read :: rp.reg_read
+reg_write :: rp.reg_write

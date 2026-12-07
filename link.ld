@@ -22,6 +22,7 @@ SECTIONS
     . = ALIGN(4);
     __data_end = .;
   } > RAM AT> FLASH
+  
   __data_load = LOADADDR(.data);
 
   .bss (NOLOAD) : ALIGN(4) {
