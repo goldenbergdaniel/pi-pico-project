@@ -34,7 +34,7 @@ gpio_write :: proc "contextless" (mask: u32, val: u32)
 	reg_write(reg, mask)
 }
 
-gpio_toggle :: proc "contextless" (mask: u32) -> u32
+gpio_toggle :: proc "contextless" (mask: u32)
 {
-	return reg_read(&rp.sio^.gpio_out_xor) & mask
+	reg_write(&rp.sio^.gpio_out_xor, mask)
 }
